@@ -2,416 +2,125 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metro D – Moderní Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: #fff;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px;
-  }
-
-  .page {
-    width: 720px;
-    background: #fff;
-  }
-
-  /* Header */
-  .header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 22px;
-    padding-bottom: 16px;
-    border-bottom: 3px solid #2563eb;
-  }
-
-  .badge {
-    background: #2563eb;
-    color: #fff;
-    font-weight: 900;
-    font-size: 26px;
-    border-radius: 8px;
-    padding: 6px 18px;
-    letter-spacing: 1px;
-  }
-
-  .header-text h1 {
-    font-size: 20px;
-    font-weight: 800;
-    color: #111;
-    letter-spacing: -0.3px;
-  }
-
-  .header-text p {
-    font-size: 12px;
-    color: #888;
-    margin-top: 2px;
-  }
-
-  /* Section title */
-  .section-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: #aaa;
-    margin-bottom: 10px;
-    margin-top: 22px;
-  }
-
-  /* Inputs grid */
-  .inputs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 22px;
-  }
-
-  .input-box {
-    background: #f8f8f8;
-    border: 1.5px solid #e5e5e5;
-    border-radius: 8px;
-    padding: 10px 14px;
-  }
-
-  .input-box .lbl {
-    font-size: 10px;
-    color: #999;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 4px;
-  }
-
-  .input-box .val {
-    font-size: 22px;
-    font-weight: 800;
-    color: #111;
-    font-family: 'Courier New', monospace;
-  }
-
-  .input-box .unit {
-    font-size: 12px;
-    font-weight: 400;
-    color: #888;
-    margin-left: 4px;
-  }
-
-  /* Main table */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-
-  thead tr {
-    background: #1a1a2e;
-    color: #fff;
-  }
-
-  thead th {
-    padding: 10px 14px;
-    text-align: left;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-  }
-
-  thead th:last-child { text-align: right; }
-
-  tbody tr {
-    border-bottom: 1px solid #f0f0f0;
-  }
-
-  tbody tr:nth-child(even) {
-    background: #fafafa;
-  }
-
-  tbody tr.highlight {
-    background: #eff6ff;
-    border-left: 4px solid #2563eb;
-  }
-
-  tbody td {
-    padding: 11px 14px;
-    vertical-align: middle;
-  }
-
-  .step-num {
-    font-weight: 700;
-    font-size: 13px;
-    color: #bbb;
-    font-family: 'Courier New', monospace;
-  }
-
-  .highlight .step-num {
-    color: #1d4ed8;
-  }
-
-  .label-main {
-    font-weight: 600;
-    color: #222;
-    font-size: 14px;
-  }
-
-  .highlight .label-main {
-    font-weight: 700;
-    color: #111;
-  }
-
-  .label-note {
-    font-size: 11px;
-    color: #aaa;
-    margin-top: 2px;
-  }
-
-  .formula {
-    font-family: 'Courier New', monospace;
-    font-size: 12.5px;
-    color: #2563eb;
-    white-space: nowrap;
-  }
-
-  .result {
-    text-align: right;
-    font-family: 'Courier New', monospace;
-    font-weight: 700;
-    font-size: 16px;
-    color: #111;
-    white-space: nowrap;
-  }
-
-  .highlight .result {
-    font-size: 20px;
-    color: #1e40af;
-  }
-
-  .unit-sm {
-    font-size: 11px;
-    font-weight: 400;
-    color: #aaa;
-    margin-left: 3px;
-  }
-
-  /* Summary boxes */
-  .summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-    margin-top: 22px;
-  }
-
-  .sum-box {
-    border: 2px solid #e5e5e5;
-    border-radius: 10px;
-    padding: 14px 16px;
-    text-align: center;
-  }
-
-  .sum-box.gold {
-    border-color: #2563eb;
-    background: #eff6ff;
-  }
-
-  .sum-box .sum-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #999;
-    margin-bottom: 6px;
-  }
-
-  .sum-box .sum-value {
-    font-size: 38px;
-    font-weight: 900;
-    font-family: 'Courier New', monospace;
-    color: #111;
-  }
-
-  .sum-box.gold .sum-value {
-    color: #1e40af;
-  }
-
-  .sum-box .sum-sub {
-    font-size: 11px;
-    color: #aaa;
-    margin-top: 4px;
-  }
-
-  .footer {
-    margin-top: 18px;
-    font-size: 11px;
-    color: #ccc;
-    text-align: right;
-    font-family: 'Courier New', monospace;
-    border-top: 1px solid #f0f0f0;
-    padding-top: 10px;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:Inter,sans-serif;
+background:
+radial-gradient(circle at top left,#2563eb33,transparent 35%),
+radial-gradient(circle at bottom right,#7c3aed33,transparent 35%),
+#0f172a;
+padding:40px;
+}
+.page{
+max-width:1000px;
+margin:auto;
+background:rgba(255,255,255,.95);
+backdrop-filter:blur(20px);
+border-radius:24px;
+padding:32px;
+box-shadow:0 25px 60px rgba(0,0,0,.25);
+}
+.header{display:flex;align-items:center;gap:16px;margin-bottom:30px}
+.badge{
+width:64px;height:64px;border-radius:18px;
+display:flex;align-items:center;justify-content:center;
+font-size:28px;font-weight:900;color:white;
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+}
+h1{font-size:28px}
+.header p{color:#64748b}
+.inputs,.summary{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:16px;
+margin:20px 0;
+}
+.card,.sum-box{
+background:white;
+border-radius:18px;
+padding:18px;
+box-shadow:0 5px 20px rgba(0,0,0,.06);
+transition:.25s;
+}
+.card:hover,.sum-box:hover{transform:translateY(-4px)}
+.lbl{font-size:12px;color:#64748b;text-transform:uppercase}
+.val{font-size:28px;font-weight:800;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+thead{
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+color:white;
+}
+th,td{padding:14px;text-align:left}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:#eef2ff}
+.highlight{
+background:linear-gradient(90deg,#dbeafe,#eef2ff)!important;
+border-left:5px solid #2563eb;
+}
+.result{text-align:right;font-weight:800}
+.gold{
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+color:white;
+}
+.gold *{color:white}
+.footer{
+margin-top:24px;
+padding-top:16px;
+border-top:1px solid #e2e8f0;
+color:#64748b;
+text-align:right;
+}
 </style>
 </head>
 <body>
 <div class="page">
+<div class="header">
+<div class="badge">D</div>
+<div>
+<h1>Výpočet počtu vagónů — Metro linka D</h1>
+<p>Náměstí Míru → Depo Písnice | Moderní přehled výpočtu</p>
+</div>
+</div>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="badge">D</div>
-    <div class="header-text">
-      <h1>Výpočet počtu vagónů — Metro linka D</h1>
-      <p>Náměstí Míru &nbsp;▸▸▸&nbsp; Depo Písnice &nbsp;|&nbsp; Přepravní kapacita v dopravní špičce</p>
-    </div>
-  </div>
+<div class="inputs">
+<div class="card"><div class="lbl">Délka linky</div><div class="val">10,6 km</div></div>
+<div class="card"><div class="lbl">Průměrná rychlost</div><div class="val">36 km/h</div></div>
+<div class="card"><div class="lbl">Interval</div><div class="val">150 s</div></div>
+<div class="card"><div class="lbl">Čekání</div><div class="val">2 min</div></div>
+<div class="card"><div class="lbl">Vagónů / souprava</div><div class="val">5</div></div>
+<div class="card"><div class="lbl">Rezerva</div><div class="val">25 %</div></div>
+</div>
 
-  <!-- Inputs -->
-  <div class="section-title">① Vstupní parametry</div>
-  <div class="inputs">
-    <div class="input-box">
-      <div class="lbl">Délka linky</div>
-      <div class="val">10,6<span class="unit">km</span></div>
-    </div>
-    <div class="input-box">
-      <div class="lbl">Průměrná rychlost</div>
-      <div class="val">36<span class="unit">km/h</span></div>
-    </div>
-    <div class="input-box">
-      <div class="lbl">Interval souprav</div>
-      <div class="val">150<span class="unit">s</span></div>
-    </div>
-    <div class="input-box">
-      <div class="lbl">Čekání na konečné</div>
-      <div class="val">2<span class="unit">min</span></div>
-    </div>
-    <div class="input-box">
-      <div class="lbl">Vagónů / souprava</div>
-      <div class="val">5<span class="unit">voz.</span></div>
-    </div>
-    <div class="input-box">
-      <div class="lbl">Rezerva</div>
-      <div class="val">25<span class="unit">%</span></div>
-    </div>
-  </div>
+<table>
+<thead>
+<tr><th>#</th><th>Výpočet</th><th>Vzorec</th><th>Výsledek</th></tr>
+</thead>
+<tbody>
+<tr><td>01</td><td>Jízdní doba</td><td>10,6 ÷ 36 × 60</td><td class="result">17,7 min</td></tr>
+<tr><td>02</td><td>Obrátková doba</td><td>2 × 17,7 + 2 × 2</td><td class="result">39,3 min</td></tr>
+<tr><td>03</td><td>Interval</td><td>150 ÷ 60</td><td class="result">2,5 min</td></tr>
+<tr class="highlight"><td>04</td><td>Soupravy v oběhu</td><td>39,3 ÷ 2,5</td><td class="result">16</td></tr>
+<tr><td>05</td><td>Na směr</td><td>16 ÷ 2</td><td class="result">8</td></tr>
+<tr><td>06</td><td>Vagóny v provozu</td><td>16 × 5</td><td class="result">80</td></tr>
+<tr><td>07</td><td>Rezervní soupravy</td><td>16 × 0,25</td><td class="result">4</td></tr>
+<tr class="highlight"><td>08</td><td>Celkem souprav</td><td>16 + 4</td><td class="result">20</td></tr>
+<tr class="highlight"><td>09</td><td>Celkem vagónů</td><td>20 × 5</td><td class="result">100</td></tr>
+</tbody>
+</table>
 
-  <!-- Calculation table -->
-  <div class="section-title">② Postup výpočtu</div>
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Veličina</th>
-        <th>Vzorec / postup</th>
-        <th>Výsledek</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="step-num">01</td>
-        <td>
-          <div class="label-main">Jízdní doba (1 směr)</div>
-          <div class="label-note">délka ÷ rychlost × 60</div>
-        </td>
-        <td class="formula">10,6 ÷ 36 × 60</td>
-        <td class="result">17,7<span class="unit-sm">min</span></td>
-      </tr>
-      <tr>
-        <td class="step-num">02</td>
-        <td>
-          <div class="label-main">Celková obrátková doba</div>
-          <div class="label-note">tam + zpět + 2× čekání na konečné</div>
-        </td>
-        <td class="formula">2 × 17,7 + 2 × 2</td>
-        <td class="result">39,3<span class="unit-sm">min</span></td>
-      </tr>
-      <tr>
-        <td class="step-num">03</td>
-        <td>
-          <div class="label-main">Interval přepočtený na minuty</div>
-          <div class="label-note">sekudy ÷ 60</div>
-        </td>
-        <td class="formula">150 ÷ 60</td>
-        <td class="result">2,5<span class="unit-sm">min</span></td>
-      </tr>
-      <tr class="highlight">
-        <td class="step-num">04</td>
-        <td>
-          <div class="label-main">Počet souprav v oběhu</div>
-          <div class="label-note">obrátka ÷ interval</div>
-        </td>
-        <td class="formula">39,3 ÷ 2,5</td>
-        <td class="result">≈ 16<span class="unit-sm">souprav</span></td>
-      </tr>
-      <tr>
-        <td class="step-num">05</td>
-        <td>
-          <div class="label-main">Soupravy na každý směr</div>
-          <div class="label-note">symetrie trasy</div>
-        </td>
-        <td class="formula">16 ÷ 2</td>
-        <td class="result">8<span class="unit-sm">/ směr</span></td>
-      </tr>
-      <tr>
-        <td class="step-num">06</td>
-        <td>
-          <div class="label-main">Vagóny v provozu</div>
-          <div class="label-note">soupravy × vagóny na soupravu</div>
-        </td>
-        <td class="formula">16 × 5</td>
-        <td class="result">80<span class="unit-sm">vagónů</span></td>
-      </tr>
-      <tr>
-        <td class="step-num">07</td>
-        <td>
-          <div class="label-main">Rezervní soupravy (25 %)</div>
-          <div class="label-note">pro údržbu a poruchy</div>
-        </td>
-        <td class="formula">⌈16 × 0,25⌉</td>
-        <td class="result">4<span class="unit-sm">soupravy</span></td>
-      </tr>
-      <tr class="highlight">
-        <td class="step-num">08</td>
-        <td>
-          <div class="label-main">Celkem souprav k objednání</div>
-          <div class="label-note">provozní + rezerva</div>
-        </td>
-        <td class="formula">16 + 4</td>
-        <td class="result">20<span class="unit-sm">souprav</span></td>
-      </tr>
-      <tr class="highlight">
-        <td class="step-num">09</td>
-        <td>
-          <div class="label-main">Celkem vagónů k objednání</div>
-          <div class="label-note">soupravy × vagóny na soupravu</div>
-        </td>
-        <td class="formula">20 × 5</td>
-        <td class="result">100<span class="unit-sm">vagónů</span></td>
-      </tr>
-    </tbody>
-  </table>
+<div class="summary">
+<div class="sum-box"><h3>16</h3><p>Soupravy v oběhu</p></div>
+<div class="sum-box"><h3>20</h3><p>Celkem souprav</p></div>
+<div class="sum-box gold"><h3>100</h3><p>Vagónů k objednání</p></div>
+</div>
 
-  <!-- Summary -->
-  <div class="section-title">③ Výsledek</div>
-  <div class="summary">
-    <div class="sum-box">
-      <div class="sum-label">Soupravy v oběhu</div>
-      <div class="sum-value">16</div>
-      <div class="sum-sub">8 + 8 (každý směr)</div>
-    </div>
-    <div class="sum-box">
-      <div class="sum-label">Celkem souprav</div>
-      <div class="sum-value">20</div>
-      <div class="sum-sub">vč. 4 rezervních</div>
-    </div>
-    <div class="sum-box gold">
-      <div class="sum-label">Vagónů k objednání</div>
-      <div class="sum-value">100</div>
-      <div class="sum-sub">20 × 5 vagónů</div>
-    </div>
-  </div>
-
-  <div class="footer">Metro linka D &nbsp;|&nbsp; Projektový manažer — výpočet přepravní kapacity &nbsp;|&nbsp; 2026</div>
-
+<div class="footer">Metro D • Modern Dashboard • 2026</div>
 </div>
 </body>
 </html>
