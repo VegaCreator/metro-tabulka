@@ -2,125 +2,591 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Metro D – Moderní Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#020409;
+  --blue:#4d8bff;
+  --blue2:#1a4fcc;
+  --glow:rgba(77,139,255,0.35);
+  --glow2:rgba(77,139,255,0.12);
+  --glass:rgba(255,255,255,0.03);
+  --border:rgba(255,255,255,0.06);
+  --border-blue:rgba(77,139,255,0.25);
+  --text:#e2eaff;
+  --muted:rgba(150,170,220,0.45);
+  --card:rgba(10,18,40,0.85);
+}
+
 body{
-font-family:Inter,sans-serif;
-background:
-radial-gradient(circle at top left,#2563eb33,transparent 35%),
-radial-gradient(circle at bottom right,#7c3aed33,transparent 35%),
-#0f172a;
-padding:40px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:60px 24px 80px;
+  overflow-x:hidden;
+  position:relative;
 }
-.page{
-max-width:1000px;
-margin:auto;
-background:rgba(255,255,255,.95);
-backdrop-filter:blur(20px);
-border-radius:24px;
-padding:32px;
-box-shadow:0 25px 60px rgba(0,0,0,.25);
+
+/* ── BACKGROUND ── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 55% at 15% 20%, rgba(30,70,200,0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 60% at 85% 75%, rgba(10,40,140,0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(20,50,160,0.08) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
 }
-.header{display:flex;align-items:center;gap:16px;margin-bottom:30px}
-.badge{
-width:64px;height:64px;border-radius:18px;
-display:flex;align-items:center;justify-content:center;
-font-size:28px;font-weight:900;color:white;
-background:linear-gradient(135deg,#2563eb,#7c3aed);
+
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(77,139,255,0.022) 47px, rgba(77,139,255,0.022) 48px),
+    repeating-linear-gradient(90deg, transparent, transparent 47px, rgba(77,139,255,0.022) 47px, rgba(77,139,255,0.022) 48px);
+  pointer-events:none;
+  z-index:0;
 }
-h1{font-size:28px}
-.header p{color:#64748b}
-.inputs,.summary{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-gap:16px;
-margin:20px 0;
+
+.page{width:800px;position:relative;z-index:1}
+
+/* ── ORB ── */
+.orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(100px);
+  pointer-events:none;
+  z-index:0;
+  animation:orbFloat 12s ease-in-out infinite;
 }
-.card,.sum-box{
-background:white;
-border-radius:18px;
-padding:18px;
-box-shadow:0 5px 20px rgba(0,0,0,.06);
-transition:.25s;
+.orb-1{width:500px;height:500px;background:rgba(30,80,220,0.13);top:-150px;left:-100px}
+.orb-2{width:400px;height:400px;background:rgba(20,60,200,0.10);bottom:-100px;right:-80px;animation-delay:-6s;animation-duration:15s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-30px) scale(1.05)}}
+
+/* ── HEADER ── */
+.header{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:32px;
+  align-items:center;
+  margin-bottom:56px;
+  padding-bottom:40px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  animation:fadeUp .7s ease both;
 }
-.card:hover,.sum-box:hover{transform:translateY(-4px)}
-.lbl{font-size:12px;color:#64748b;text-transform:uppercase}
-.val{font-size:28px;font-weight:800;margin-top:6px}
-table{width:100%;border-collapse:collapse;margin-top:20px}
-thead{
-background:linear-gradient(135deg,#2563eb,#7c3aed);
-color:white;
+
+.header::after{
+  content:'';
+  position:absolute;
+  bottom:-1px; left:0;
+  width:220px; height:1px;
+  background:linear-gradient(to right, var(--blue), transparent);
 }
-th,td{padding:14px;text-align:left}
-tbody tr:nth-child(even){background:#f8fafc}
-tbody tr:hover{background:#eef2ff}
-.highlight{
-background:linear-gradient(90deg,#dbeafe,#eef2ff)!important;
-border-left:5px solid #2563eb;
+
+/* Badge */
+.badge-wrap{position:relative}
+
+.badge-ring{
+  position:absolute;
+  inset:-8px;
+  border-radius:22px;
+  background:conic-gradient(from var(--a,0deg), transparent 60%, var(--blue) 70%, transparent 80%);
+  animation:spin 4s linear infinite;
+  opacity:.7;
 }
-.result{text-align:right;font-weight:800}
-.gold{
-background:linear-gradient(135deg,#2563eb,#7c3aed);
-color:white;
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+.badge-d{
+  width:80px; height:80px;
+  background:linear-gradient(135deg,#0d1f4a,#0a1530);
+  border:1px solid var(--border-blue);
+  border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Orbitron',monospace;
+  font-size:38px; font-weight:900;
+  color:var(--blue);
+  position:relative; z-index:1;
+  box-shadow:0 0 30px var(--glow), inset 0 0 20px rgba(77,139,255,0.08);
+  text-shadow:0 0 20px var(--blue);
+  animation:badgePulse 3s ease-in-out infinite;
 }
-.gold *{color:white}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 30px var(--glow),inset 0 0 20px rgba(77,139,255,0.08)}50%{box-shadow:0 0 50px var(--glow),0 0 80px rgba(77,139,255,0.1),inset 0 0 30px rgba(77,139,255,0.12)}}
+
+.header-info{}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; font-weight:600;
+  color:var(--blue);
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+  display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--blue);box-shadow:0 0 6px var(--blue)}
+
+.h1{
+  font-family:'Outfit',sans-serif;
+  font-size:32px; font-weight:600;
+  letter-spacing:-.4px;
+  line-height:1.2;
+  color:#fff;
+  margin-bottom:14px;
+}
+.h1 span{color:var(--blue)}
+
+.route{
+  display:flex; align-items:center; gap:10px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; color:var(--muted);
+}
+.rdot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--blue);
+  box-shadow:0 0 10px var(--blue);
+  flex-shrink:0;
+}
+.rline{
+  position:relative;
+  width:140px; height:1px;
+  background:var(--border-blue);
+  overflow:hidden;
+}
+.rline::after{
+  content:'';
+  position:absolute;
+  top:0; left:-60px;
+  width:50px; height:1px;
+  background:var(--blue);
+  box-shadow:0 0 6px var(--blue);
+  animation:trainMove 3s linear infinite;
+}
+@keyframes trainMove{to{left:160px}}
+
+/* ── SECTION HEADER ── */
+.sec{
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:16px;
+  margin-top:44px;
+}
+.sec-num{
+  font-family:'Orbitron',monospace;
+  font-size:9px; font-weight:700;
+  color:var(--blue);
+  border:1px solid var(--border-blue);
+  border-radius:4px;
+  padding:3px 8px;
+  letter-spacing:.12em;
+  box-shadow:0 0 10px var(--glow2);
+}
+.sec-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.18em;
+}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* ── INPUT GRID ── */
+.inputs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  animation:fadeUp .7s .1s ease both;
+}
+.ibox{
+  background:var(--card);
+  padding:20px 22px;
+  backdrop-filter:blur(20px);
+  transition:background .25s;
+  cursor:default;
+}
+.ibox:hover{background:rgba(15,28,65,0.9)}
+.ibox:hover .ival{text-shadow:0 0 20px var(--blue)}
+.ilbl{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.18em; margin-bottom:10px;
+}
+.ival{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px; color:#fff;
+  line-height:1;
+  transition:text-shadow .25s;
+}
+.iunit{
+  font-family:'Outfit',sans-serif;
+  font-size:14px; font-weight:300;
+  color:var(--muted); margin-left:4px;
+}
+
+/* ── TABLE ── */
+.tcard{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+  backdrop-filter:blur(20px);
+  animation:fadeUp .7s .2s ease both;
+}
+
+table{width:100%;border-collapse:collapse}
+
+thead tr{background:rgba(77,139,255,0.04);border-bottom:1px solid var(--border)}
+thead th{
+  padding:12px 20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  text-align:left;
+}
+thead th:last-child{text-align:right}
+
+tbody tr{
+  border-top:1px solid var(--border);
+  transition:background .2s;
+  opacity:0;
+  animation:rowReveal .4s ease forwards;
+}
+tbody tr:nth-child(1){animation-delay:.25s}
+tbody tr:nth-child(2){animation-delay:.32s}
+tbody tr:nth-child(3){animation-delay:.39s}
+tbody tr:nth-child(4){animation-delay:.46s}
+tbody tr:nth-child(5){animation-delay:.53s}
+tbody tr:nth-child(6){animation-delay:.60s}
+tbody tr:nth-child(7){animation-delay:.67s}
+tbody tr:nth-child(8){animation-delay:.74s}
+tbody tr:nth-child(9){animation-delay:.81s}
+@keyframes rowReveal{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+tbody tr:hover{background:rgba(77,139,255,0.04)}
+
+tbody tr.hl{
+  background:rgba(77,139,255,0.06);
+  border-top:1px solid rgba(77,139,255,0.18);
+  border-bottom:1px solid rgba(77,139,255,0.18);
+}
+tbody tr.hl td:first-child{border-left:2px solid var(--blue)}
+
+tbody td{padding:14px 20px;vertical-align:middle}
+
+.step{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; font-weight:600;
+  color:var(--muted);
+}
+.hl .step{color:var(--blue);text-shadow:0 0 10px var(--glow)}
+
+.lbl{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.note{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px; color:var(--muted);
+  margin-top:3px; letter-spacing:.04em;
+}
+.hl .lbl{color:#c8daff;font-weight:600}
+
+.formula{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; color:#5b9bff;
+  white-space:nowrap; letter-spacing:.02em;
+}
+
+.result{
+  text-align:right;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:16px; font-weight:600;
+  color:var(--text); white-space:nowrap;
+}
+.hl .result{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:26px; color:var(--blue);
+  text-shadow:0 0 20px var(--glow);
+  letter-spacing:.05em;
+}
+.u{
+  font-family:'Outfit',sans-serif;
+  font-size:11px; font-weight:300;
+  color:var(--muted); margin-left:4px;
+}
+
+/* ── SUMMARY ── */
+.summary{
+  display:grid;
+  grid-template-columns:1fr 1fr 1.3fr;
+  gap:14px;
+  animation:fadeUp .7s .35s ease both;
+}
+
+.scard{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px 26px;
+  backdrop-filter:blur(20px);
+  position:relative;
+  overflow:hidden;
+  transition:transform .25s, border-color .25s;
+}
+.scard:hover{transform:translateY(-2px);border-color:var(--border-blue)}
+
+.scard::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right, transparent, rgba(77,139,255,0.2), transparent);
+}
+
+/* Primary card animated border */
+.scard.primary{
+  border:1px solid transparent;
+  background:linear-gradient(var(--card),var(--card)) padding-box,
+             conic-gradient(from var(--b,0deg), #0d1a3a 40%, var(--blue) 50%, #0d1a3a 60%) border-box;
+  animation:borderSpin 5s linear infinite;
+}
+@property --b{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes borderSpin{to{--b:360deg}}
+
+.scard.primary::after{
+  content:'';
+  position:absolute;
+  inset:0; border-radius:16px;
+  background:radial-gradient(ellipse 80% 80% at 50% 100%, rgba(77,139,255,0.08), transparent);
+  pointer-events:none;
+}
+
+.slbl{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; font-weight:600;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.18em; margin-bottom:14px;
+}
+
+.sval{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:68px; line-height:1;
+  color:#e2eaff;
+  letter-spacing:.02em;
+}
+.scard.primary .sval{
+  color:var(--blue);
+  text-shadow:0 0 40px var(--glow), 0 0 80px rgba(77,139,255,0.2);
+}
+
+.ssub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; color:var(--muted);
+  margin-top:8px; letter-spacing:.05em;
+}
+
+/* ── FOOTER ── */
 .footer{
-margin-top:24px;
-padding-top:16px;
-border-top:1px solid #e2e8f0;
-color:#64748b;
-text-align:right;
+  margin-top:44px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  animation:fadeUp .7s .45s ease both;
 }
+.fl{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; color:var(--muted);
+  letter-spacing:.08em; display:flex; align-items:center; gap:8px;
+}
+.fl::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);animation:blink 2s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.fr{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,0.08)}
+
+/* Global animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
 <div class="page">
-<div class="header">
-<div class="badge">D</div>
-<div>
-<h1>Výpočet počtu vagónů — Metro linka D</h1>
-<p>Náměstí Míru → Depo Písnice | Moderní přehled výpočtu</p>
-</div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge-wrap">
+      <div class="badge-ring"></div>
+      <div class="badge-d">D</div>
+    </div>
+    <div class="header-info">
+      <div class="eyebrow">Pražské metro &nbsp;·&nbsp; Projektová kalkulace</div>
+      <div class="h1">Výpočet počtu vagónů<br><span>pro zahájení provozu linky D</span></div>
+      <div class="route">
+        <div class="rdot"></div>
+        <span>Náměstí Míru</span>
+        <div class="rline"></div>
+        <span>Depo Písnice</span>
+        <div class="rdot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="sec">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Vstupní parametry</span>
+    <div class="sec-line"></div>
+  </div>
+  <div class="inputs">
+    <div class="ibox"><div class="ilbl">Délka linky</div><div class="ival">10,6<span class="iunit">km</span></div></div>
+    <div class="ibox"><div class="ilbl">Průměrná rychlost</div><div class="ival">36<span class="iunit">km/h</span></div></div>
+    <div class="ibox"><div class="ilbl">Interval souprav</div><div class="ival">150<span class="iunit">s</span></div></div>
+    <div class="ibox"><div class="ilbl">Čekání na konečné</div><div class="ival">2<span class="iunit">min</span></div></div>
+    <div class="ibox"><div class="ilbl">Vagónů / souprava</div><div class="ival">5<span class="iunit">voz.</span></div></div>
+    <div class="ibox"><div class="ilbl">Rezerva</div><div class="ival">25<span class="iunit">%</span></div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="sec">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Postup výpočtu</span>
+    <div class="sec-line"></div>
+  </div>
+  <div class="tcard">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Veličina</th><th>Vzorec</th><th>Výsledek</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="step">01</td>
+          <td><div class="lbl">Jízdní doba — 1 směr</div><div class="note">délka ÷ rychlost × 60</div></td>
+          <td class="formula">10,6 ÷ 36 × 60</td>
+          <td class="result">17,7<span class="u">min</span></td>
+        </tr>
+        <tr>
+          <td class="step">02</td>
+          <td><div class="lbl">Celková obrátková doba</div><div class="note">tam + zpět + 2× čekání na konečné</div></td>
+          <td class="formula">2 × 17,7 + 2 × 2</td>
+          <td class="result">39,3<span class="u">min</span></td>
+        </tr>
+        <tr>
+          <td class="step">03</td>
+          <td><div class="lbl">Interval v minutách</div><div class="note">sekundy ÷ 60</div></td>
+          <td class="formula">150 ÷ 60</td>
+          <td class="result">2,5<span class="u">min</span></td>
+        </tr>
+        <tr class="hl">
+          <td class="step">04</td>
+          <td><div class="lbl">Počet souprav v oběhu</div><div class="note">obrátka ÷ interval</div></td>
+          <td class="formula">39,3 ÷ 2,5</td>
+          <td class="result">≈ 16<span class="u">souprav</span></td>
+        </tr>
+        <tr>
+          <td class="step">05</td>
+          <td><div class="lbl">Soupravy na každý směr</div><div class="note">symetrie trasy</div></td>
+          <td class="formula">16 ÷ 2</td>
+          <td class="result">8<span class="u">/ směr</span></td>
+        </tr>
+        <tr>
+          <td class="step">06</td>
+          <td><div class="lbl">Vagóny v provozu</div><div class="note">soupravy × vagóny na soupravu</div></td>
+          <td class="formula">16 × 5</td>
+          <td class="result">80<span class="u">vagónů</span></td>
+        </tr>
+        <tr>
+          <td class="step">07</td>
+          <td><div class="lbl">Rezervní soupravy (25 %)</div><div class="note">pro údržbu a poruchy</div></td>
+          <td class="formula">⌈16 × 0,25⌉</td>
+          <td class="result">4<span class="u">soupravy</span></td>
+        </tr>
+        <tr class="hl">
+          <td class="step">08</td>
+          <td><div class="lbl">Celkem souprav k objednání</div><div class="note">provozní + rezerva</div></td>
+          <td class="formula">16 + 4</td>
+          <td class="result">20<span class="u">souprav</span></td>
+        </tr>
+        <tr class="hl">
+          <td class="step">09</td>
+          <td><div class="lbl">Celkem vagónů k objednání</div><div class="note">soupravy × vagóny na soupravu</div></td>
+          <td class="formula">20 × 5</td>
+          <td class="result">100<span class="u">vagónů</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="sec">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Výsledek</span>
+    <div class="sec-line"></div>
+  </div>
+  <div class="summary">
+    <div class="scard">
+      <div class="slbl">Soupravy v oběhu</div>
+      <div class="sval" data-target="16">0</div>
+      <div class="ssub">8 + 8 každý směr</div>
+    </div>
+    <div class="scard">
+      <div class="slbl">Celkem souprav</div>
+      <div class="sval" data-target="20">0</div>
+      <div class="ssub">vč. 4 rezervních</div>
+    </div>
+    <div class="scard primary">
+      <div class="slbl">Vagónů k objednání</div>
+      <div class="sval" data-target="100">0</div>
+      <div class="ssub">20 souprav × 5 vagónů</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="fl">Metro linka D &nbsp;·&nbsp; Projektový manažer &nbsp;·&nbsp; Výpočet přepravní kapacity</div>
+    <div class="fr">2026</div>
+  </div>
+
 </div>
 
-<div class="inputs">
-<div class="card"><div class="lbl">Délka linky</div><div class="val">10,6 km</div></div>
-<div class="card"><div class="lbl">Průměrná rychlost</div><div class="val">36 km/h</div></div>
-<div class="card"><div class="lbl">Interval</div><div class="val">150 s</div></div>
-<div class="card"><div class="lbl">Čekání</div><div class="val">2 min</div></div>
-<div class="card"><div class="lbl">Vagónů / souprava</div><div class="val">5</div></div>
-<div class="card"><div class="lbl">Rezerva</div><div class="val">25 %</div></div>
-</div>
+<script>
+// Counter animation
+function animateCounter(el){
+  const target = +el.dataset.target;
+  const dur = 1400;
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now-start)/dur, 1);
+    const ease = 1 - Math.pow(1-p, 4);
+    el.textContent = Math.round(ease * target);
+    if(p < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(step);
+}
 
-<table>
-<thead>
-<tr><th>#</th><th>Výpočet</th><th>Vzorec</th><th>Výsledek</th></tr>
-</thead>
-<tbody>
-<tr><td>01</td><td>Jízdní doba</td><td>10,6 ÷ 36 × 60</td><td class="result">17,7 min</td></tr>
-<tr><td>02</td><td>Obrátková doba</td><td>2 × 17,7 + 2 × 2</td><td class="result">39,3 min</td></tr>
-<tr><td>03</td><td>Interval</td><td>150 ÷ 60</td><td class="result">2,5 min</td></tr>
-<tr class="highlight"><td>04</td><td>Soupravy v oběhu</td><td>39,3 ÷ 2,5</td><td class="result">16</td></tr>
-<tr><td>05</td><td>Na směr</td><td>16 ÷ 2</td><td class="result">8</td></tr>
-<tr><td>06</td><td>Vagóny v provozu</td><td>16 × 5</td><td class="result">80</td></tr>
-<tr><td>07</td><td>Rezervní soupravy</td><td>16 × 0,25</td><td class="result">4</td></tr>
-<tr class="highlight"><td>08</td><td>Celkem souprav</td><td>16 + 4</td><td class="result">20</td></tr>
-<tr class="highlight"><td>09</td><td>Celkem vagónů</td><td>20 × 5</td><td class="result">100</td></tr>
-</tbody>
-</table>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      setTimeout(()=>animateCounter(e.target), 400);
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
 
-<div class="summary">
-<div class="sum-box"><h3>16</h3><p>Soupravy v oběhu</p></div>
-<div class="sum-box"><h3>20</h3><p>Celkem souprav</p></div>
-<div class="sum-box gold"><h3>100</h3><p>Vagónů k objednání</p></div>
-</div>
-
-<div class="footer">Metro D • Modern Dashboard • 2026</div>
-</div>
+document.querySelectorAll('.sval[data-target]').forEach(el => observer.observe(el));
+</script>
 </body>
 </html>
